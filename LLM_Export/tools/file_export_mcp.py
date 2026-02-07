@@ -3198,4 +3198,41 @@ if __name__ == "__main__":
         )
     else:
         log.info("Starting file_export_mcp in stdio mode version {SCRIPT_VERSION}")
+
+def main():
+    mode = (os.getenv("MODE", "SSE"))
+
+    if mode == "sse":
+        port = int(os.getenv("MCP_HTTP_PORT", "9004"))
+        host = os.getenv("MCP_HTTP_HOST", "0.0.0.0")
+
+        log.info(f"Starting file_export_mcp version {SCRIPT_VERSION}")
+        log.info(f"Starting file_export_mcp in SSE mode on http://{host}:{port}")
+        log.info(f"SSE endpoint: http://{host}:{port}/sse")
+        log.info(f"Messages endpoint: http://{host}:{port}/messages")
+
+        uvicorn.run(
+            app,
+            host=host,
+            port=port,
+            access_log=False,
+            log_level="info",
+            use_colors=False
+        )
+    elif mode == "http":
+        port = int(os.getenv("MCP_HTTP_PORT", "9004"))
+        host = os.getenv("MCP_HTTP_HOST", "0.0.0.0")
+
+        log.info(f"Starting file_export_mcp version {SCRIPT_VERSION}")
+        log.info(f"Starting file_export_mcp in http mode on http://{host}:{port}")
+        log.info(f"HTTP endpoint: http://{host}:{port}/mcp")
+
+        mcp.run(
+            transport="streamable-http"
+        )
+    else:
+        log.info(f"Starting file_export_mcp in stdio mode version {SCRIPT_VERSION}")
         mcp.run()
+
+if __name__ == "__main__":
+    main()
